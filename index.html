@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍿 零食飲料許願牆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --surface-2: #F0EEE9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text-primary: #1A1A18;
+    --text-secondary: #5A5A56;
+    --text-muted: #9A9A94;
+    --accent: #2B6EE8;
+    --accent-bg: #EBF1FD;
+    --accent-text: #1A4FAF;
+    --warning-bg: #FEF3E2;
+    --warning-text: #92580A;
+    --warning-border: #F5C97A;
+    --success-bg: #E8F5EE;
+    --success-text: #1A6B40;
+    --danger-text: #B91C1C;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 2.5rem 1.5rem 2rem;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+  .hero-emoji { font-size: 48px; display: block; margin-bottom: 0.75rem; }
+  .hero h1 {
+    font-size: 24px; font-weight: 700;
+    letter-spacing: -0.5px; margin-bottom: 0.5rem;
+  }
+  .hero p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+  .note-badge {
+    display: inline-block; margin-top: 0.85rem;
+    font-size: 12px; padding: 5px 14px;
+    background: var(--warning-bg); color: var(--warning-text);
+    border: 1px solid var(--warning-border);
+    border-radius: 20px; font-weight: 500;
+  }
+
+  /* Form */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .form-title {
+    font-size: 15px; font-weight: 700;
+    margin-bottom: 1.25rem; color: var(--text-primary);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .form-title i { font-size: 18px; color: var(--accent); }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 1rem; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--text-secondary); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .field input, .field textarea {
+    width: 100%; font-family: 'Noto Sans TC', sans-serif;
+    font-size: 14px; color: var(--text-primary);
+    background: var(--bg); border: 1px solid var(--border-strong);
+    border-radius: var(--radius); padding: 9px 12px; outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus, .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(43,110,232,0.12);
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  /* Anon toggle */
+  .anon-toggle {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px;
+    background: var(--bg); border: 1px solid var(--border-strong);
+    border-radius: var(--radius); cursor: pointer; margin-bottom: 1rem;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .anon-toggle.active {
+    border-color: var(--accent); background: var(--accent-bg);
+  }
+  .anon-toggle input[type=checkbox] {
+    width: 16px; height: 16px; cursor: pointer;
+    accent-color: var(--accent); flex-shrink: 0;
+  }
+  .anon-label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .anon-sub { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+
+  .name-field {
+    transition: opacity 0.2s, max-height 0.25s;
+    max-height: 100px; overflow: hidden;
+  }
+  .name-field.hidden { opacity: 0; max-height: 0; margin-bottom: 0; pointer-events: none; }
+
+  .submit-btn {
+    width: 100%; padding: 11px; font-size: 14px; font-weight: 700;
+    font-family: 'Noto Sans TC', sans-serif;
+    color: #fff; background: var(--accent);
+    border: none; border-radius: var(--radius); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .submit-btn:hover { background: #1D5BD6; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+  .err-msg {
+    font-size: 12px; color: var(--danger-text); margin-top: 8px;
+    display: none; text-align: center;
+  }
+  .ok-msg {
+    font-size: 13px; color: var(--success-text); margin-top: 8px;
+    display: none; text-align: center; font-weight: 500;
+    background: var(--success-bg); padding: 8px; border-radius: var(--radius);
+  }
+
+  /* Divider */
+  .divider {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 1.1rem;
+  }
+  .divider span {
+    font-size: 12px; font-weight: 700; color: var(--text-secondary);
+    white-space: nowrap; text-transform: uppercase; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .divider:before, .divider:after { content: ''; flex: 1; height: 1px; background: var(--border-strong); }
+  .count-badge {
+    background: var(--accent-bg); color: var(--accent-text);
+    border-radius: 20px; padding: 2px 9px; font-size: 11px; font-weight: 700;
+  }
+
+  /* Wishes grid */
+  .wishes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+  }
+  .wish-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1rem 1rem 0.85rem;
+    position: relative; transition: border-color 0.15s;
+  }
+  .wish-card:hover { border-color: var(--border-strong); }
+
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; margin-bottom: 8px; flex-shrink: 0;
+  }
+  .av0 { background: #EEEDFE; color: #3C3489; }
+  .av1 { background: #E1F5EE; color: #0F6E56; }
+  .av2 { background: #FAEEDA; color: #854F0B; }
+  .av3 { background: #FBEAF0; color: #993556; }
+  .av4 { background: #E6F1FB; color: #185FA5; }
+  .av-anon { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border-strong); }
+
+  .wish-by { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+  .wish-item { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; line-height: 1.4; }
+  .wish-note { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 6px; }
+  .wish-link {
+    font-size: 11px; color: var(--accent); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 3px; font-weight: 500;
+  }
+  .wish-link:hover { text-decoration: underline; }
+  .wish-date { font-size: 10px; color: var(--text-muted); position: absolute; top: 10px; right: 11px; }
+
+  .status-badge {
+    display: inline-block; font-size: 10px; padding: 3px 8px;
+    border-radius: 20px; margin-bottom: 6px; font-weight: 700;
+  }
+  .s-blue { background: #EBF1FD; color: #1A4FAF; }
+  .s-yellow { background: #FEF3E2; color: #92580A; }
+  .s-green { background: #E8F5EE; color: #1A6B40; }
+  .s-gray { background: var(--bg); color: var(--text-muted); }
+
+  .empty, .loading {
+    text-align: center; padding: 2.5rem; color: var(--text-muted);
+    font-size: 14px; background: var(--surface);
+    border-radius: var(--radius-lg); border: 1px solid var(--border);
+    grid-column: 1 / -1;
+  }
+  .loading::after {
+    content: ''; display: block; width: 24px; height: 24px;
+    border: 2px solid var(--border-strong); border-top-color: var(--accent);
+    border-radius: 50%; margin: 1rem auto 0;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <span class="hero-emoji">🍿</span>
+    <h1>零食飲料許願牆</h1>
+    <p>想吃什麼？想喝什麼？在這裡許個願吧！<br>說不定哪天就神秘現身了 ✨</p>
+    <span class="note-badge">⚠ 許願不保證實現，但我們會盡量的！</span>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">
+      <i class="ti ti-pencil"></i> 我要許願
+    </div>
+
+    <label class="anon-toggle" id="anonToggle">
+      <input type="checkbox" id="anonCheck" onchange="toggleAnon()">
+      <span class="anon-label"><i class="ti ti-eye-off" style="font-size:15px;vertical-align:-2px;margin-right:3px;"></i>匿名許願</span>
+      <span class="anon-sub">其他人看不到你的名字</span>
+    </label>
+
+    <div class="name-field field" id="nameField">
+      <label for="wname">你的名字 *</label>
+      <input type="text" id="wname" placeholder="例：小美">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="witem">許願商品 *</label>
+        <input type="text" id="witem" placeholder="例：可樂泡芙">
+      </div>
+      <div class="field">
+        <label for="wlink">商品連結（選填）</label>
+        <input type="text" id="wlink" placeholder="https://...">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="wnote">備註（品牌、口味、哪裡買…）</label>
+      <textarea id="wnote" placeholder="例：7-11 那個藍色包裝，鹹口味版本"></textarea>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitWish()">
+      <i class="ti ti-star" style="font-size:16px;"></i>
+      送出許願
+    </button>
+    <div class="err-msg" id="errMsg"></div>
+    <div class="ok-msg" id="okMsg">✓ 許願成功！祝願早日實現 🎉</div>
+  </div>
+
+  <div class="divider">
+    <span>大家的許願 <span class="count-badge" id="countBadge">…</span></span>
+  </div>
+
+  <div class="wishes-grid" id="wishesGrid">
+    <div class="loading">載入許願中</div>
+  </div>
+
+</div>
+
+<script>
+const DB_ID = "b9444627-fec4-4299-93af-b096de9497a1";
+const COLORS = ['av0','av1','av2','av3','av4'];
+
+function toggleAnon() {
+  const chk = document.getElementById('anonCheck');
+  const nf = document.getElementById('nameField');
+  const tg = document.getElementById('anonToggle');
+  nf.classList.toggle('hidden', chk.checked);
+  tg.classList.toggle('active', chk.checked);
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function initials(name) { return (name||'？').trim().slice(0,2); }
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getMonth()+1}/${d.getDate()}`;
+}
+function statusBadge(s) {
+  if (!s || s === '許願中') return '<span class="status-badge s-blue">許願中</span>';
+  const map = {'採購中':'s-yellow','已實現 ✓':'s-green','暫不考慮':'s-gray'};
+  return `<span class="status-badge ${map[s]||'s-blue'}">${esc(s)}</span>`;
+}
+
+async function callClaude(systemPrompt, userMsg) {
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: "user", content: userMsg }],
+      mcp_servers: [{ type: "url", url: "https://mcp.notion.com/mcp", name: "notion" }]
+    })
+  });
+  return await resp.json();
+}
+
+async function loadWishes() {
+  const grid = document.getElementById('wishesGrid');
+  try {
+    const data = await callClaude(
+      `You query a Notion database with data_source_id "${DB_ID}". Use notion-query-data-sources to fetch all rows, sorted by 許願日期 DESC. Return ONLY a valid JSON array (no markdown, no explanation) with objects: {item, name, note, link, status, date, anon}. Set name to empty string if 是否匿名 is true or 顯示名稱 is empty.`,
+      "Load all wishes now."
+    );
+    let jsonStr = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').replace(/```json|```/g,'').trim();
+    const wishes = JSON.parse(jsonStr);
+    document.getElementById('countBadge').textContent = wishes.length;
+    if (!wishes.length) {
+      grid.innerHTML = '<div class="empty">還沒有人許願，快來當第一個！</div>';
+      return;
+    }
+    grid.innerHTML = wishes.map((w,i) => {
+      const isAnon = w.anon || !w.name;
+      const av = isAnon ? 'av-anon' : COLORS[i % COLORS.length];
+      return `<div class="wish-card">
+        <div class="wish-date">${esc(fmtDate(w.date))}</div>
+        <div class="avatar ${av}">${isAnon ? '?' : esc(initials(w.name))}</div>
+        <div class="wish-by">${isAnon ? '匿名' : esc(w.name)}</div>
+        <div class="wish-item">${esc(w.item)}</div>
+        ${statusBadge(w.status)}
+        ${w.note ? `<div class="wish-note">${esc(w.note)}</div>` : ''}
+        ${w.link ? `<a class="wish-link" href="${esc(w.link)}" target="_blank"><i class="ti ti-external-link" style="font-size:11px;"></i> 查看商品</a>` : ''}
+      </div>`;
+    }).join('');
+  } catch(e) {
+    grid.innerHTML = '<div class="empty">載入失敗，請稍後重新整理</div>';
+    document.getElementById('countBadge').textContent = '－';
+  }
+}
+
+async function submitWish() {
+  const anon = document.getElementById('anonCheck').checked;
+  const name = document.getElementById('wname').value.trim();
+  const item = document.getElementById('witem').value.trim();
+  const note = document.getElementById('wnote').value.trim();
+  const link = document.getElementById('wlink').value.trim();
+  const errEl = document.getElementById('errMsg');
+  const okEl = document.getElementById('okMsg');
+  errEl.style.display = 'none'; okEl.style.display = 'none';
+
+  if (!item) { errEl.textContent = '請填寫許願商品！'; errEl.style.display = 'block'; return; }
+  if (!anon && !name) { errEl.textContent = '請填寫名字，或勾選匿名許願！'; errEl.style.display = 'block'; return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2" style="font-size:16px;animation:spin 0.8s linear infinite;display:inline-block;"></i> 送出中…';
+
+  try {
+    const props = {
+      "許願商品": item,
+      "備註": note || '',
+      "商品連結": link || '',
+      "顯示名稱": (!anon && name) ? name : '',
+      "是否匿名": anon ? "__YES__" : "__NO__",
+      "狀態": "許願中"
+    };
+    const data = await callClaude(
+      `You create a page in a Notion database with data_source_id "${DB_ID}". Use notion-create-pages tool with the given properties. Return only "ok" after success.`,
+      `Create page: ${JSON.stringify(props)}`
+    );
+    const txt = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    if (txt) {
+      okEl.style.display = 'block';
+      document.getElementById('wname').value = '';
+      document.getElementById('witem').value = '';
+      document.getElementById('wnote').value = '';
+      document.getElementById('wlink').value = '';
+      document.getElementById('anonCheck').checked = false;
+      toggleAnon();
+      setTimeout(loadWishes, 2000);
+    } else throw new Error();
+  } catch(e) {
+    errEl.textContent = '送出失敗，請稍後再試';
+    errEl.style.display = 'block';
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-star" style="font-size:16px;"></i> 送出許願';
+}
+
+loadWishes();
+</script>
+</body>
+</html>
